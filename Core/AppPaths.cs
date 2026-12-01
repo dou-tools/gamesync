@@ -1,0 +1,10 @@
+namespace GameSync.Core;
+
+static class AppPaths
+{
+    static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    static readonly string Roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+
+    public static readonly string Data = Path.Combine(Roaming, "GameSync");
+    public static readonly string Logs = Path.Combine(Local, "GameSync", "logs");
+}
