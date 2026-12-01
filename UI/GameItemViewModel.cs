@@ -7,6 +7,7 @@ namespace GameSync.UI;
 sealed class GameItemViewModel : ObservableObject
 {
     GameArt art = GameArt.Empty;
+    bool isRunning;
 
     public GameItemViewModel(Game game, Action<GameItemViewModel> onLaunch)
     {
@@ -34,6 +35,12 @@ sealed class GameItemViewModel : ObservableObject
     public bool IsCover => art.Kind == ArtKind.Cover;
     public bool IsLogo => art.Kind == ArtKind.Logo;
     public bool HasNoArt => art.Kind == ArtKind.None;
+
+    public bool IsRunning
+    {
+        get => isRunning;
+        set => SetProperty(ref isRunning, value);
+    }
 
     public ICommand LaunchCommand { get; }
     public ICommand OpenFolderCommand { get; }

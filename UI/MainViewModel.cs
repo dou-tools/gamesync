@@ -20,6 +20,7 @@ sealed class MainViewModel : ObservableObject
     static readonly Brush WarningBrush = LauncherStyle.Frozen(0xF5, 0xC5, 0x42);
     static readonly Brush ErrorBrush = LauncherStyle.Frozen(0xFF, 0x6B, 0x6B);
 
+    readonly GameRunner runner;
     AppSettings settings;
     LauncherFilterViewModel? selectedFilter;
     string searchText = "";
@@ -29,9 +30,11 @@ sealed class MainViewModel : ObservableObject
     IReadOnlySet<Launcher> failedLaunchers = new HashSet<Launcher>();
     SettingsViewModel? settingsPanel;
 
-    public MainViewModel(AppSettings settings)
+    public MainViewModel(AppSettings settings, GameRunner runner)
     {
         this.settings = settings;
+        this.runner = runner;
+        runner.StateChanged += OnGameStateChanged;
         GamesView = CollectionViewSource.GetDefaultView(Games);
         GamesView.Filter = Matches;
         GamesView.SortDescriptions.Add(new SortDescription(nameof(GameItemViewModel.Name), ListSortDirection.Ascending));
@@ -162,7 +165,7 @@ sealed class MainViewModel : ObservableObject
         Games.Clear();
         foreach (var game in scan.Games)
         {
-            var item = new GameItemViewModel(game, Launch);
+            var item = new GameItemViewModel(game, i => Launch(i.Game)) { IsRunning = runner.IsRunning(game) };
             Games.Add(item);
             _ = item.LoadArtAsync();
         }
@@ -259,17 +262,43 @@ sealed class MainViewModel : ObservableObject
         else SetStatus(summary, StatusKind.Success);
     }
 
-    void Launch(GameItemViewModel item)
+    public void Launch(Game game)
     {
         try
         {
-            GameLauncher.Start(item.Game);
-            SetStatus($"Abriendo {item.Name}…", StatusKind.Info);
+            var alreadyRunning = runner.IsRunning(game);
+            runner.Launch(game);
+            if (alreadyRunning) SetStatus($"{game.Name} ya está abierto.", StatusKind.Success);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
         {
-            Log.Write($"No se pudo abrir {item.Name}: {ex.Message}");
-            SetStatus($"No se pudo abrir {item.Name}: {ex.Message}", StatusKind.Error);
+            Log.Write($"No se pudo abrir {game.Name}: {ex.Message}");
+            SetStatus($"No se pudo abrir {game.Name}: {ex.Message}", StatusKind.Error);
+        }
+    }
+
+    void OnGameStateChanged(Game game, GameState state)
+    {
+        if (Games.FirstOrDefault(g => g.Game.Id == game.Id) is { } item) item.IsRunning = state == GameState.Running;
+
+        var launcher = game.Launcher.DisplayName();
+        switch (state)
+        {
+            case GameState.Starting:
+                SetStatus($"Abriendo {game.Name} con {launcher}…", StatusKind.Info);
+                break;
+            case GameState.Running:
+                SetStatus($"{game.Name} abierto.", StatusKind.Success);
+                break;
+            case GameState.NotDetected:
+                SetStatus($"No se detectó {game.Name} en ejecución.", StatusKind.Warning);
+                break;
+            case GameState.Closed:
+                SetStatus($"{game.Name} se cerró.", StatusKind.Info);
+                break;
+            case GameState.Untracked:
+                SetStatus($"{game.Name} enviado a {launcher}.", StatusKind.Info);
+                break;
         }
     }
 
