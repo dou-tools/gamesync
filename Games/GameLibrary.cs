@@ -8,6 +8,8 @@ sealed record ProviderResult(Launcher Launcher, IReadOnlyList<Game> Games, strin
 sealed record LibraryScan(IReadOnlyList<ProviderResult> Results)
 {
     public IEnumerable<Game> Games => Results.SelectMany(r => r.Games);
+
+    public IReadOnlySet<Launcher> FailedLaunchers => Results.Where(r => r.Error != null).Select(r => r.Launcher).ToHashSet();
 }
 
 static class GameLibrary

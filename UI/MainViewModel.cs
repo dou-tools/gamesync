@@ -6,6 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using GameSync.Core;
 using GameSync.Games;
+using GameSync.Shortcuts;
+using Microsoft.Win32;
 
 namespace GameSync.UI;
 
@@ -24,6 +26,7 @@ sealed class MainViewModel : ObservableObject
     bool isBusy;
     string statusText = "Listo.";
     StatusKind statusKind;
+    IReadOnlySet<Launcher> failedLaunchers = new HashSet<Launcher>();
 
     public MainViewModel(AppSettings settings)
     {
@@ -32,12 +35,18 @@ sealed class MainViewModel : ObservableObject
         GamesView.Filter = Matches;
         GamesView.SortDescriptions.Add(new SortDescription(nameof(GameItemViewModel.Name), ListSortDirection.Ascending));
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => !IsBusy);
+        SyncCommand = new AsyncRelayCommand(SyncAsync, () => !IsBusy);
     }
 
     public ObservableCollection<GameItemViewModel> Games { get; } = [];
     public ICollectionView GamesView { get; }
     public ObservableCollection<LauncherFilterViewModel> Filters { get; } = [];
     public ICommand RefreshCommand { get; }
+    public ICommand SyncCommand { get; }
+
+    public string ShortcutsPathText => string.IsNullOrWhiteSpace(settings.ShortcutsPath)
+        ? "Elegí dónde guardar los accesos directos"
+        : settings.ShortcutsPath;
 
     public LauncherFilterViewModel? SelectedFilter
     {
@@ -130,6 +139,7 @@ sealed class MainViewModel : ObservableObject
     void ApplyScan(LibraryScan scan)
     {
         var previousFilter = SelectedFilter?.Launcher;
+        failedLaunchers = scan.FailedLaunchers;
 
         Games.Clear();
         foreach (var game in scan.Games)
@@ -145,6 +155,66 @@ sealed class MainViewModel : ObservableObject
             Filters.Add(new LauncherFilterViewModel(result.Launcher, result.Games.Count, result.Error != null));
 
         SelectedFilter = Filters.FirstOrDefault(f => f.Launcher == previousFilter) ?? Filters[0];
+    }
+
+    async Task SyncAsync()
+    {
+        if (string.IsNullOrWhiteSpace(settings.ShortcutsPath) && !PickShortcutsFolder()) return;
+
+        await RefreshAsync();
+        IsBusy = true;
+        SetStatus("Sincronizando accesos directos…", StatusKind.Info);
+        try
+        {
+            var games = Games.Select(g => g.Game).ToList();
+            var folder = settings.ShortcutsPath;
+            var failed = failedLaunchers;
+            var result = await Task.Run(() => ShortcutSync.Run(games, folder, failed));
+            ReportSync(result);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Log.Write($"No se pudo sincronizar en {settings.ShortcutsPath}: {ex.Message}");
+            SetStatus($"No se pudo escribir en la carpeta de accesos: {ex.Message}", StatusKind.Error);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    bool PickShortcutsFolder()
+    {
+        var dialog = new OpenFolderDialog { Title = "Carpeta donde se guardarán los accesos directos" };
+        if (dialog.ShowDialog() != true) return false;
+        try
+        {
+            settings.ShortcutsPath = dialog.FolderName;
+            settings.Save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus($"No se pudo guardar la carpeta elegida: {ex.Message}", StatusKind.Error);
+            return false;
+        }
+        OnPropertyChanged(nameof(ShortcutsPathText));
+        return true;
+    }
+
+    void ReportSync(ShortcutSyncResult result)
+    {
+        var parts = new List<string>();
+        if (result.Added.Count > 0) parts.Add($"{result.Added.Count} nuevos");
+        if (result.Updated.Count > 0) parts.Add($"{result.Updated.Count} actualizados");
+        if (result.Removed.Count > 0) parts.Add($"{result.Removed.Count} eliminados");
+        var summary = parts.Count == 0 ? "Los accesos ya estaban al día." : $"Accesos sincronizados: {string.Join(", ", parts)}.";
+
+        Log.Write($"Sincronización en {settings.ShortcutsPath}: {summary} Sin cambios: {result.UnchangedCount}");
+        foreach (var line in result.Skipped.Concat(result.Errors)) Log.Write($"  {line}");
+
+        if (result.Errors.Count > 0) SetStatus($"{summary}\n{result.Errors.Count} con error: {result.Errors[0]}", StatusKind.Error);
+        else if (result.Skipped.Count > 0) SetStatus($"{summary}\nOmitido: {result.Skipped[0]}", StatusKind.Warning);
+        else SetStatus(summary, StatusKind.Success);
     }
 
     void Launch(GameItemViewModel item)

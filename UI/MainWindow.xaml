@@ -148,8 +148,15 @@
                     <TextBlock Text="BIBLIOTECAS" Style="{StaticResource SectionLabel}" Margin="0,30,0,8" />
                 </StackPanel>
 
-                <StackPanel x:Name="SidebarFooter" DockPanel.Dock="Bottom">
-                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="6,0,6,0" />
+                <StackPanel DockPanel.Dock="Bottom">
+                    <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="6,0,6,14" />
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SyncCommand}"
+                            ToolTip="{Binding ShortcutsPathText}" AutomationProperties.Name="Sincronizar accesos">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                            <TextBlock Text="Sincronizar accesos" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <ListBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" Style="{StaticResource NavList}" />
