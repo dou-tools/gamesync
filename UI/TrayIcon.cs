@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using GameSync.Core;
 using GameSync.Games;
+using static GameSync.Core.Lang;
 
 namespace GameSync.UI;
 
@@ -50,24 +51,25 @@ sealed class TrayIcon : IDisposable
     void Rebuild()
     {
         menu.Items.Clear();
-        menu.Items.Add(new ToolStripMenuItem("Jugados recientemente") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem(T("Jugados recientemente", "Recently played")) { Enabled = false });
 
         var recent = recentGames();
-        if (recent.Count == 0) menu.Items.Add(new ToolStripMenuItem("Todavía no abriste juegos desde GameSync") { Enabled = false });
+        if (recent.Count == 0)
+            menu.Items.Add(new ToolStripMenuItem(T("Todavía no abriste juegos desde GameSync", "You haven't launched any games from GameSync yet")) { Enabled = false });
         foreach (var game in recent.Take(MaxRecent))
         {
-            var text = isRunning(game) ? $"{game.Name}  ·  abierto" : game.Name;
+            var text = isRunning(game) ? $"{game.Name}  ·  {T("abierto", "open")}" : game.Name;
             menu.Items.Add(new ToolStripMenuItem(text.Replace("&", "&&"), ImageFor(game), (_, _) => launch(game)));
         }
 
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Abrir GameSync", null, (_, _) => open()) { Font = boldFont });
-        menu.Items.Add(new ToolStripMenuItem("Iniciar con Windows", null, (_, _) => WindowsStartup.Apply(!WindowsStartup.IsEnabled()))
+        menu.Items.Add(new ToolStripMenuItem(T("Abrir GameSync", "Open GameSync"), null, (_, _) => open()) { Font = boldFont });
+        menu.Items.Add(new ToolStripMenuItem(T("Iniciar con Windows", "Start with Windows"), null, (_, _) => WindowsStartup.Apply(!WindowsStartup.IsEnabled()))
         {
             Checked = WindowsStartup.IsEnabled(),
         });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Salir", null, (_, _) => exit()));
+        menu.Items.Add(new ToolStripMenuItem(T("Salir", "Exit"), null, (_, _) => exit()));
     }
 
     Image? ImageFor(Game game)

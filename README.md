@@ -23,14 +23,13 @@
 - **From the tray:** the games you launched with GameSync are one click away in the tray icon, without opening the window.
 - **Shortcuts:** creates a shortcut per game in the folder you choose and keeps it up to date as you install and uninstall.
 - **No accounts:** it doesn't sign in to anything or go online; it reads what the launchers already store on your PC.
+- **English and Spanish:** it uses the Windows language by default, and you can change it in **Settings**.
 
 ## How to use it
 1. Open GameSync. It looks for the games installed in every launcher.
 2. Click a game to launch it with its launcher. Right-click to open its install folder.
 3. Filter by launcher in the sidebar or search with **Ctrl+F**. **F5** searches again.
 4. When you close the window, GameSync stays in the tray with your recent games.
-
-The interface is in Spanish for now; the labels below are shown as they appear in the app.
 
 <details>
 <summary><b>How each launcher is detected</b></summary>
@@ -43,7 +42,7 @@ The interface is in Spanish for now; the labels below are shown as they appear i
 | **Xbox** | The user's installed packages | Only the ones with `MicrosoftGame.config`, which every Xbox game has and regular apps don't | `shell:AppsFolder\<app>` |
 | **Roblox** | `HKCU\Software\ROBLOX Corporation` | Only Roblox Player (Roblox Studio isn't a game) | `RobloxPlayerBeta.exe` |
 
-Steam libraries are found automatically. If one is missing, add it in **Ajustes** (Settings).
+Steam libraries are found automatically. If one is missing, add it in **Settings**.
 
 </details>
 
@@ -51,7 +50,7 @@ Steam libraries are found automatically. If one is missing, add it in **Ajustes*
 <summary><b>Open games</b></summary>
 
 - After launching a game, GameSync looks for a process running from its install folder. If the anti-cheat blocks reading the path (as with VALORANT), it matches the executable name instead.
-- The sidebar goes from **Abriendo…** (opening) to **abierto** (open) and the card shows an **Abierto** badge until the game closes.
+- The sidebar goes from **Opening…** to **open** and the card shows an **Open** badge until the game closes.
 - If it doesn't start within 5 minutes (for example, because the launcher is updating it), GameSync says it couldn't detect it.
 
 </details>
@@ -59,9 +58,9 @@ Steam libraries are found automatically. If one is missing, add it in **Ajustes*
 <details>
 <summary><b>Tray and starting with Windows</b></summary>
 
-- Closing the window doesn't quit GameSync: it stays in the tray. To quit, use **Salir** (Exit) in the icon's menu.
-- The menu shows the last games you launched from GameSync, which ones are open, **Abrir GameSync** (Open GameSync) and **Iniciar con Windows** (Start with Windows).
-- With **Iniciar con Windows**, GameSync starts in the tray without opening the window and, if you chose a shortcuts folder, syncs it.
+- Closing the window doesn't quit GameSync: it stays in the tray. To quit, use **Exit** in the icon's menu.
+- The menu shows the last games you launched from GameSync, which ones are open, **Open GameSync** and **Start with Windows**.
+- With **Start with Windows**, GameSync starts in the tray without opening the window and, if you chose a shortcuts folder, syncs it.
 - Opening GameSync again brings the existing window to the front.
 
 </details>
@@ -69,7 +68,7 @@ Steam libraries are found automatically. If one is missing, add it in **Ajustes*
 <details>
 <summary><b>Shortcuts</b></summary>
 
-- **Sincronizar accesos** (Sync shortcuts) creates a `.url` per Steam or Epic game and a `.lnk` per Riot, Xbox or Roblox game, with the game's icon.
+- **Sync shortcuts** creates a `.url` per Steam or Epic game and a `.lnk` per Riot, Xbox or Roblox game, with the game's icon.
 - It only touches the shortcuts GameSync created: anything else in the folder is left alone. If one of your shortcuts has the same name and launches exactly the same game, GameSync takes it over.
 - It removes the shortcuts of uninstalled games and disabled launchers. If a launcher fails to load, its shortcuts are kept.
 - It doesn't rewrite shortcuts that are already up to date, so a folder in OneDrive isn't uploaded again on every start.

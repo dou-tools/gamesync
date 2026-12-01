@@ -8,6 +8,7 @@ using GameSync.Core;
 using GameSync.Games;
 using GameSync.Shortcuts;
 using Microsoft.Win32;
+using static GameSync.Core.Lang;
 
 namespace GameSync.UI;
 
@@ -26,7 +27,7 @@ sealed class MainViewModel : ObservableObject
     LauncherFilterViewModel? selectedFilter;
     string searchText = "";
     bool isBusy;
-    string statusText = "Listo.";
+    string statusText = "";
     StatusKind statusKind;
     IReadOnlySet<Launcher> failedLaunchers = new HashSet<Launcher>();
     SettingsViewModel? settingsPanel;
@@ -68,7 +69,7 @@ sealed class MainViewModel : ObservableObject
     public bool IsSettingsOpen => SettingsPanel != null;
 
     public string ShortcutsPathText => string.IsNullOrWhiteSpace(settings.ShortcutsPath)
-        ? "Elegí dónde guardar los accesos directos"
+        ? T("Elegí dónde guardar los accesos directos", "Choose where to save the shortcuts")
         : settings.ShortcutsPath;
 
     public LauncherFilterViewModel? SelectedFilter
@@ -91,22 +92,25 @@ sealed class MainViewModel : ObservableObject
         }
     }
 
-    public string Header => SelectedFilter?.Header ?? "Todos los juegos";
+    public string Header => SelectedFilter?.Header ?? T("Todos los juegos", "All games");
 
     public string Summary
     {
         get
         {
-            if (Games.Count == 0) return "Sin juegos detectados";
+            if (Games.Count == 0) return T("Sin juegos detectados", "No games found");
             var launchers = Games.Select(g => g.Game.Launcher).Distinct().Count();
-            return $"{Games.Count} juegos · {launchers} {(launchers == 1 ? "launcher" : "launchers")}";
+            return $"{GamesText(Games.Count)} · {launchers} {(launchers == 1 ? "launcher" : "launchers")}";
         }
     }
 
     public int VisibleCount => GamesView.Cast<object>().Count();
-    public string VisibleCountText => VisibleCount == 1 ? "1 juego" : $"{VisibleCount} juegos";
+    public string VisibleCountText => GamesText(VisibleCount);
     public bool IsEmpty => !IsBusy && VisibleCount == 0;
-    public string EmptyText => Games.Count == 0 ? "No se encontraron juegos en los launchers habilitados." : "Ningún juego coincide con la búsqueda.";
+
+    public string EmptyText => Games.Count == 0
+        ? T("No se encontraron juegos en los launchers habilitados.", "No games were found in the enabled launchers.")
+        : T("Ningún juego coincide con la búsqueda.", "No games match your search.");
 
     public bool IsBusy
     {
@@ -138,19 +142,19 @@ sealed class MainViewModel : ObservableObject
     async Task RefreshAsync()
     {
         IsBusy = true;
-        SetStatus("Buscando juegos…", StatusKind.Info);
+        SetStatus(T("Buscando juegos…", "Looking for games…"), StatusKind.Info);
         try
         {
             var scan = await GameLibrary.ScanAsync(settings);
             ApplyScan(scan);
-            var failures = scan.Results.Where(r => r.Error != null).Select(r => r.Launcher.DisplayName()).ToList();
-            if (failures.Count > 0) SetStatus($"No se pudo leer {string.Join(", ", failures)}.", StatusKind.Warning);
+            var failures = string.Join(", ", scan.Results.Where(r => r.Error != null).Select(r => r.Launcher.DisplayName()));
+            if (failures.Length > 0) SetStatus(T($"No se pudo leer {failures}.", $"Couldn't read {failures}."), StatusKind.Warning);
             else SetIdleStatus();
         }
         catch (Exception ex)
         {
             Log.Write($"Error al buscar juegos: {ex}");
-            SetStatus($"Error al buscar juegos: {ex.Message}", StatusKind.Error);
+            SetStatus(T($"Error al buscar juegos: {ex.Message}", $"Error looking for games: {ex.Message}"), StatusKind.Error);
         }
         finally
         {
@@ -213,7 +217,7 @@ sealed class MainViewModel : ObservableObject
     async Task SyncShortcutsAsync()
     {
         IsBusy = true;
-        SetStatus("Sincronizando accesos directos…", StatusKind.Info);
+        SetStatus(T("Sincronizando accesos directos…", "Syncing shortcuts…"), StatusKind.Info);
         try
         {
             var games = Games.Select(g => g.Game).ToList();
@@ -225,7 +229,7 @@ sealed class MainViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             Log.Write($"No se pudo sincronizar en {settings.ShortcutsPath}: {ex.Message}");
-            SetStatus($"No se pudo escribir en la carpeta de accesos: {ex.Message}", StatusKind.Error);
+            SetStatus(T($"No se pudo escribir en la carpeta de accesos: {ex.Message}", $"Couldn't write to the shortcuts folder: {ex.Message}"), StatusKind.Error);
         }
         finally
         {
@@ -235,7 +239,7 @@ sealed class MainViewModel : ObservableObject
 
     bool PickShortcutsFolder()
     {
-        var dialog = new OpenFolderDialog { Title = "Carpeta donde se guardarán los accesos directos" };
+        var dialog = new OpenFolderDialog { Title = T("Carpeta donde se guardarán los accesos directos", "Folder where the shortcuts will be saved") };
         if (dialog.ShowDialog() != true) return false;
         try
         {
@@ -244,7 +248,7 @@ sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SetStatus($"No se pudo guardar la carpeta elegida: {ex.Message}", StatusKind.Error);
+            SetStatus(T($"No se pudo guardar la carpeta elegida: {ex.Message}", $"Couldn't save the chosen folder: {ex.Message}"), StatusKind.Error);
             return false;
         }
         OnPropertyChanged(nameof(ShortcutsPathText));
@@ -258,6 +262,7 @@ sealed class MainViewModel : ObservableObject
         var updated = SettingsPanel.ToSettings();
         var rescan = !updated.Launchers.OrderBy(k => k.Key).SequenceEqual(settings.Launchers.OrderBy(k => k.Key))
             || !updated.ExtraSteamLibraries.SequenceEqual(settings.ExtraSteamLibraries, StringComparer.OrdinalIgnoreCase);
+        var languageChanged = updated.Language != settings.Language;
         try
         {
             updated.Save();
@@ -265,31 +270,48 @@ sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SettingsPanel.Message = $"No se pudo guardar la configuración: {ex.Message}";
+            SettingsPanel.Message = T($"No se pudo guardar la configuración: {ex.Message}", $"Couldn't save the settings: {ex.Message}");
             return;
         }
 
         settings = updated;
         SettingsPanel = null;
+        if (languageChanged)
+        {
+            Use(settings.Language);
+            RefreshTexts();
+        }
         OnPropertyChanged(nameof(ShortcutsPathText));
-        SetStatus("Ajustes guardados.", StatusKind.Success);
+        SetStatus(T("Ajustes guardados.", "Settings saved."), StatusKind.Success);
         if (rescan) await RefreshAsync();
+    }
+
+    void RefreshTexts()
+    {
+        Strings.Instance.Refresh();
+        foreach (var filter in Filters) filter.Refresh();
+        OnPropertyChanged(string.Empty);
     }
 
     void ReportSync(ShortcutSyncResult result)
     {
         var parts = new List<string>();
-        if (result.Added.Count > 0) parts.Add($"{result.Added.Count} nuevos");
-        if (result.Updated.Count > 0) parts.Add($"{result.Updated.Count} actualizados");
-        if (result.Removed.Count > 0) parts.Add($"{result.Removed.Count} eliminados");
-        var summary = parts.Count == 0 ? "Los accesos ya estaban al día." : $"Accesos sincronizados: {string.Join(", ", parts)}.";
+        if (result.Added.Count > 0) parts.Add(T($"{result.Added.Count} nuevos", $"{result.Added.Count} new"));
+        if (result.Updated.Count > 0) parts.Add(T($"{result.Updated.Count} actualizados", $"{result.Updated.Count} updated"));
+        if (result.Removed.Count > 0) parts.Add(T($"{result.Removed.Count} eliminados", $"{result.Removed.Count} removed"));
+        var summary = parts.Count == 0
+            ? T("Los accesos ya estaban al día.", "Shortcuts were already up to date.")
+            : T($"Accesos sincronizados: {string.Join(", ", parts)}.", $"Shortcuts synced: {string.Join(", ", parts)}.");
 
         Log.Write($"Sincronización en {settings.ShortcutsPath}: {summary} Sin cambios: {result.UnchangedCount}");
         foreach (var line in result.Skipped.Concat(result.Errors)) Log.Write($"  {line}");
 
-        if (result.Errors.Count > 0) SetStatus($"{summary}\n{result.Errors.Count} con error: {result.Errors[0]}", StatusKind.Error);
-        else if (result.Skipped.Count > 0) SetStatus($"{summary}\nOmitido: {result.Skipped[0]}", StatusKind.Warning);
-        else SetStatus(summary, StatusKind.Success);
+        if (result.Errors.Count > 0)
+            SetStatus($"{summary}\n{T($"{result.Errors.Count} con error", $"{result.Errors.Count} failed")}: {result.Errors[0]}", StatusKind.Error);
+        else if (result.Skipped.Count > 0)
+            SetStatus($"{summary}\n{T("Omitido", "Skipped")}: {result.Skipped[0]}", StatusKind.Warning);
+        else
+            SetStatus(summary, StatusKind.Success);
     }
 
     public void Launch(Game game)
@@ -299,12 +321,12 @@ sealed class MainViewModel : ObservableObject
             var alreadyRunning = runner.IsRunning(game);
             runner.Launch(game);
             recent.Add(game);
-            if (alreadyRunning) SetStatus($"{game.Name} ya está abierto.", StatusKind.Success);
+            if (alreadyRunning) SetStatus(T($"{game.Name} ya está abierto.", $"{game.Name} is already open."), StatusKind.Success);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
         {
             Log.Write($"No se pudo abrir {game.Name}: {ex.Message}");
-            SetStatus($"No se pudo abrir {game.Name}: {ex.Message}", StatusKind.Error);
+            SetStatus(T($"No se pudo abrir {game.Name}: {ex.Message}", $"Couldn't open {game.Name}: {ex.Message}"), StatusKind.Error);
         }
     }
 
@@ -312,23 +334,24 @@ sealed class MainViewModel : ObservableObject
     {
         if (Games.FirstOrDefault(g => g.Game.Id == game.Id) is { } item) item.IsRunning = state == GameState.Running;
 
+        var name = game.Name;
         var launcher = game.Launcher.DisplayName();
         switch (state)
         {
             case GameState.Starting:
-                SetStatus($"Abriendo {game.Name} con {launcher}…", StatusKind.Info);
+                SetStatus(T($"Abriendo {name} con {launcher}…", $"Opening {name} with {launcher}…"), StatusKind.Info);
                 break;
             case GameState.Running:
-                SetStatus($"{game.Name} abierto.", StatusKind.Success);
+                SetStatus(T($"{name} abierto.", $"{name} is open."), StatusKind.Success);
                 break;
             case GameState.NotDetected:
-                SetStatus($"No se detectó {game.Name} en ejecución.", StatusKind.Warning);
+                SetStatus(T($"No se detectó {name} en ejecución.", $"Couldn't detect {name} running."), StatusKind.Warning);
                 break;
             case GameState.Closed:
-                SetStatus($"{game.Name} se cerró.", StatusKind.Info);
+                SetStatus(T($"{name} se cerró.", $"{name} closed."), StatusKind.Info);
                 break;
             case GameState.Untracked:
-                SetStatus($"{game.Name} enviado a {launcher}.", StatusKind.Info);
+                SetStatus(T($"{name} enviado a {launcher}.", $"{name} sent to {launcher}."), StatusKind.Info);
                 break;
         }
     }
@@ -355,7 +378,11 @@ sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(Summary));
     }
 
-    void SetIdleStatus() => SetStatus($"{Games.Count} juegos encontrados.", StatusKind.Info);
+    void SetIdleStatus() => SetStatus(Games.Count == 1
+        ? T("1 juego encontrado.", "1 game found.")
+        : T($"{Games.Count} juegos encontrados.", $"{Games.Count} games found."), StatusKind.Info);
+
+    static string GamesText(int count) => count == 1 ? T("1 juego", "1 game") : T($"{count} juegos", $"{count} games");
 
     void SetStatus(string text, StatusKind kind)
     {

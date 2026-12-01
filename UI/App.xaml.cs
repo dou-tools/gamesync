@@ -26,7 +26,9 @@ partial class App : Application
         base.OnStartup(e);
         SessionEnding += (_, _) => exiting = true;
 
-        viewModel = new MainViewModel(AppSettings.Load(), runner, RecentGames.Load());
+        var settings = AppSettings.Load();
+        Lang.Use(settings.Language);
+        viewModel = new MainViewModel(settings, runner, RecentGames.Load());
         var window = new MainWindow { DataContext = viewModel };
         window.Closing += OnWindowClosing;
         MainWindow = window;
@@ -46,7 +48,9 @@ partial class App : Application
         e.Cancel = true;
         MainWindow?.Hide();
         if (viewModel?.ConsumeTrayHint() == true)
-            tray?.ShowHint("GameSync sigue en la bandeja. Hacé clic derecho en el ícono para ver tus juegos recientes o salir.");
+            tray?.ShowHint(Lang.T(
+                "GameSync sigue en la bandeja. Hacé clic derecho en el ícono para ver tus juegos recientes o salir.",
+                "GameSync is still in the tray. Right-click the icon to see your recent games or exit."));
     }
 
     void ShowMainWindow()

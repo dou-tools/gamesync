@@ -65,7 +65,7 @@
                                         Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="6" Height="6" Fill="#4CC26A" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Abierto" FontSize="11" Foreground="#4CC26A" />
+                                        <TextBlock Text="{ui:Tr Running}" FontSize="11" Foreground="#4CC26A" />
                                     </StackPanel>
                                 </Border>
 
@@ -123,8 +123,8 @@
                     AutomationProperties.Name="{Binding Name}">
                 <Button.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Header="Jugar" Command="{Binding LaunchCommand}" />
-                        <MenuItem Header="Abrir carpeta de instalación" Command="{Binding OpenFolderCommand}" />
+                        <MenuItem Header="{ui:Tr Play}" Command="{Binding LaunchCommand}" />
+                        <MenuItem Header="{ui:Tr OpenInstallFolder}" Command="{Binding OpenFolderCommand}" />
                     </ContextMenu>
                 </Button.ContextMenu>
             </Button>
@@ -155,23 +155,23 @@
                 <StackPanel DockPanel.Dock="Top" Margin="6,0,6,0">
                     <TextBlock Text="GameSync" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0" />
-                    <TextBlock Text="BIBLIOTECAS" Style="{StaticResource SectionLabel}" Margin="0,30,0,8" />
+                    <TextBlock Text="{ui:Tr Libraries}" Style="{StaticResource SectionLabel}" Margin="0,30,0,8" />
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="6,0,6,14" />
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding SyncCommand}"
-                            ToolTip="{Binding ShortcutsPathText}" AutomationProperties.Name="Sincronizar accesos">
+                            ToolTip="{Binding ShortcutsPathText}" AutomationProperties.Name="{ui:Tr SyncShortcuts}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE895;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
-                            <TextBlock Text="Sincronizar accesos" />
+                            <TextBlock Text="{ui:Tr SyncShortcuts}" />
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSettingsCommand}" Margin="0,8,0,0"
-                            AutomationProperties.Name="Ajustes">
+                            AutomationProperties.Name="{ui:Tr Settings}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
-                            <TextBlock Text="Ajustes" />
+                            <TextBlock Text="{ui:Tr Settings}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -196,11 +196,11 @@
                     <TextBlock Text="{Binding Header}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding VisibleCountText}" Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0" />
                 </StackPanel>
-                <TextBox x:Name="SearchBox" Grid.Column="1" Width="260" Tag="Buscar juego  (Ctrl+F)"
-                         AutomationProperties.Name="Buscar juego"
+                <TextBox x:Name="SearchBox" Grid.Column="1" Width="260" Tag="{ui:Tr SearchPlaceholder}"
+                         AutomationProperties.Name="{ui:Tr Search}"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
                 <Button Grid.Column="2" Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}"
-                        ToolTip="Volver a buscar juegos (F5)" Margin="8,0,0,0" AutomationProperties.Name="Volver a buscar juegos">
+                        ToolTip="{ui:Tr RescanTooltip}" Margin="8,0,0,0" AutomationProperties.Name="{ui:Tr Rescan}">
                     <TextBlock Text="&#xE72C;" Style="{StaticResource Glyph}" />
                 </Button>
             </Grid>
@@ -228,9 +228,9 @@
                     DataContext="{Binding SettingsPanel}">
                 <DockPanel>
                     <Grid DockPanel.Dock="Top" Margin="28,24,20,8">
-                        <TextBlock Text="Ajustes" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" />
-                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" ToolTip="Cerrar (Esc)"
-                                AutomationProperties.Name="Cerrar ajustes"
+                        <TextBlock Text="{ui:Tr Settings}" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" />
+                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" ToolTip="{ui:Tr CloseTooltip}"
+                                AutomationProperties.Name="{ui:Tr CloseSettings}"
                                 Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}">
                             <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
                         </Button>
@@ -239,9 +239,9 @@
                     <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="28,16">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Style="{StaticResource SecondaryButton}" Content="Cancelar" Margin="0,0,8,0"
+                                <Button Style="{StaticResource SecondaryButton}" Content="{ui:Tr Cancel}" Margin="0,0,8,0"
                                         Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
-                                <Button Style="{StaticResource PrimaryButton}" Content="Guardar"
+                                <Button Style="{StaticResource PrimaryButton}" Content="{ui:Tr Save}"
                                         Command="{Binding DataContext.SaveSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
                             </StackPanel>
                             <TextBlock Text="{Binding Message}" Foreground="#F5C542" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
@@ -250,18 +250,18 @@
 
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="28,8,28,24">
-                            <TextBlock Text="CARPETA DE ACCESOS DIRECTOS" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" />
+                            <TextBlock Text="{ui:Tr ShortcutsFolder}" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" />
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBox Text="{Binding ShortcutsPath, UpdateSourceTrigger=PropertyChanged}" Tag="Ej.: C:\Users\vos\Escritorio\Juegos" />
-                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Explorar" Margin="8,0,0,0"
+                                <TextBox Text="{Binding ShortcutsPath, UpdateSourceTrigger=PropertyChanged}" Tag="{ui:Tr ShortcutsFolderExample}" />
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="{ui:Tr Browse}" Margin="8,0,0,0"
                                         Command="{Binding BrowseShortcutsCommand}" />
                             </Grid>
                             <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                       Text="Se crea un acceso por juego. GameSync solo modifica o borra los accesos que generó él; lo demás que tengas en la carpeta no se toca." />
+                                       Text="{ui:Tr ShortcutsHint}" />
 
                             <TextBlock Text="LAUNCHERS" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
                             <ItemsControl ItemsSource="{Binding Launchers}">
@@ -278,9 +278,9 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
 
-                            <TextBlock Text="BIBLIOTECAS DE STEAM" Style="{StaticResource SectionLabel}" Margin="0,16,0,8" />
+                            <TextBlock Text="{ui:Tr SteamLibraries}" Style="{StaticResource SectionLabel}" Margin="0,16,0,8" />
                             <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
-                                       Text="Se detectan solas desde la configuración de Steam. Agregá otras solo si alguna no aparece." />
+                                       Text="{ui:Tr SteamLibrariesHint}" />
                             <ItemsControl ItemsSource="{Binding DetectedSteamLibraries}" Margin="0,8,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -296,8 +296,8 @@
                                     <DataTemplate>
                                         <Border Background="{StaticResource SurfaceBrush}" CornerRadius="7" Padding="12,4,4,4" Margin="0,4,0,0">
                                             <DockPanel>
-                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" ToolTip="Quitar"
-                                                        AutomationProperties.Name="Quitar biblioteca"
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" ToolTip="{ui:Tr Remove}"
+                                                        AutomationProperties.Name="{ui:Tr RemoveLibrary}"
                                                         Command="{Binding DataContext.RemoveSteamLibraryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}">
                                                     <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="12" />
@@ -312,15 +312,30 @@
                                     Command="{Binding AddSteamLibraryCommand}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
-                                    <TextBlock Text="Agregar biblioteca" />
+                                    <TextBlock Text="{ui:Tr AddLibrary}" />
                                 </StackPanel>
                             </Button>
 
-                            <TextBlock Text="INICIO DE WINDOWS" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
+                            <TextBlock Text="{ui:Tr LanguageTitle}" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
+                            <ItemsControl ItemsSource="{Binding Languages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="Language" Content="{Binding Name}"
+                                                     IsChecked="{Binding IsSelected}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="{ui:Tr StartupTitle}" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
                             <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}"
-                                      Content="Iniciar GameSync en la bandeja al encender la PC" />
+                                      Content="{ui:Tr StartWithWindows}" />
                             <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="48,6,0,0"
-                                       Text="Arranca sin abrir la ventana y, si elegiste una carpeta, sincroniza los accesos directos." />
+                                       Text="{ui:Tr StartWithWindowsHint}" />
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>

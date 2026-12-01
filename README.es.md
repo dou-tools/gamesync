@@ -23,6 +23,7 @@
 - **Desde la bandeja:** los juegos que abriste con GameSync quedan a un clic en el ícono de la bandeja, sin abrir la ventana.
 - **Accesos directos:** crea un acceso por juego en la carpeta que elijas y lo mantiene al día cuando instalás o desinstalás.
 - **Sin cuentas:** no inicia sesión en nada ni se conecta a internet; lee lo que los launchers ya guardan en tu PC.
+- **En español e inglés:** usa el idioma de Windows y se puede cambiar en **Ajustes**.
 
 ## Cómo se usa
 1. Abrí GameSync. Busca los juegos instalados en todos los launchers.

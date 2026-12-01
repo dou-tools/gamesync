@@ -43,7 +43,7 @@ static class ShortcutSync
             var exists = File.Exists(path);
             if (exists && !owned.ContainsKey(path) && !LaunchesSame(path, game))
             {
-                skipped.Add($"{game.Name}: ya existe \"{Path.GetFileName(path)}\"");
+                skipped.Add(Lang.T($"{game.Name}: ya existe \"{Path.GetFileName(path)}\"", $"{game.Name}: \"{Path.GetFileName(path)}\" already exists"));
                 continue;
             }
 
@@ -74,7 +74,7 @@ static class ShortcutSync
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                errors.Add($"No se pudo borrar {Path.GetFileName(stale)}: {ex.Message}");
+                errors.Add(Lang.T($"No se pudo borrar {Path.GetFileName(stale)}: {ex.Message}", $"Couldn't delete {Path.GetFileName(stale)}: {ex.Message}"));
             }
         }
 

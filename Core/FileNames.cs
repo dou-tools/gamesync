@@ -14,7 +14,7 @@ static class FileNames
             if (!Invalid.Contains(c)) sb.Append(c);
         }
         var result = string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.', ' ');
-        return result.Length == 0 ? "Juego" : result;
+        return result.Length == 0 ? Lang.T("Juego", "Game") : result;
     }
 
     public static string? NormalizeDirectory(string? path)

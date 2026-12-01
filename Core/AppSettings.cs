@@ -4,11 +4,14 @@ using GameSync.Games;
 
 namespace GameSync.Core;
 
+enum Language { Auto, Spanish, English }
+
 sealed class AppSettings
 {
     public string ShortcutsPath { get; set; } = "";
     public List<string> ExtraSteamLibraries { get; set; } = [];
     public Dictionary<Launcher, bool> Launchers { get; set; } = Enum.GetValues<Launcher>().ToDictionary(l => l, _ => true);
+    public Language Language { get; set; } = Language.Auto;
     public bool TrayHintShown { get; set; }
 
     static readonly JsonSerializerOptions Json = new()
