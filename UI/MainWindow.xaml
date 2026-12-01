@@ -315,6 +315,12 @@
                                     <TextBlock Text="Agregar biblioteca" />
                                 </StackPanel>
                             </Button>
+
+                            <TextBlock Text="INICIO DE WINDOWS" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
+                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartWithWindows}"
+                                      Content="Iniciar GameSync en la bandeja al encender la PC" />
+                            <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="48,6,0,0"
+                                       Text="Arranca sin abrir la ventana y, si elegiste una carpeta, sincroniza los accesos directos." />
                         </StackPanel>
                     </ScrollViewer>
                 </DockPanel>

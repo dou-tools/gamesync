@@ -7,5 +7,6 @@ static class AppPaths
 
     public static readonly string Data = Path.Combine(Roaming, "GameSync");
     public static readonly string SettingsFile = Path.Combine(Data, "config.json");
+    public static readonly string RecentFile = Path.Combine(Data, "recent.json");
     public static readonly string Logs = Path.Combine(Local, "GameSync", "logs");
 }

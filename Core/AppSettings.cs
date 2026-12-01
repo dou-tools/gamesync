@@ -9,6 +9,7 @@ sealed class AppSettings
     public string ShortcutsPath { get; set; } = "";
     public List<string> ExtraSteamLibraries { get; set; } = [];
     public Dictionary<Launcher, bool> Launchers { get; set; } = Enum.GetValues<Launcher>().ToDictionary(l => l, _ => true);
+    public bool TrayHintShown { get; set; }
 
     static readonly JsonSerializerOptions Json = new()
     {

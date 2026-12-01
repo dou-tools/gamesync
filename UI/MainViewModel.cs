@@ -21,6 +21,7 @@ sealed class MainViewModel : ObservableObject
     static readonly Brush ErrorBrush = LauncherStyle.Frozen(0xFF, 0x6B, 0x6B);
 
     readonly GameRunner runner;
+    readonly RecentGames recent;
     AppSettings settings;
     LauncherFilterViewModel? selectedFilter;
     string searchText = "";
@@ -30,10 +31,11 @@ sealed class MainViewModel : ObservableObject
     IReadOnlySet<Launcher> failedLaunchers = new HashSet<Launcher>();
     SettingsViewModel? settingsPanel;
 
-    public MainViewModel(AppSettings settings, GameRunner runner)
+    public MainViewModel(AppSettings settings, GameRunner runner, RecentGames recent)
     {
         this.settings = settings;
         this.runner = runner;
+        this.recent = recent;
         runner.StateChanged += OnGameStateChanged;
         GamesView = CollectionViewSource.GetDefaultView(Games);
         GamesView.Filter = Matches;
@@ -178,11 +180,38 @@ sealed class MainViewModel : ObservableObject
         SelectedFilter = Filters.FirstOrDefault(f => f.Launcher == previousFilter) ?? Filters[0];
     }
 
+    public IReadOnlyList<Game> RecentGames() =>
+        recent.Items.Select(r => Games.FirstOrDefault(g => g.Game.Id == r.Id)?.Game).OfType<Game>().ToList();
+
+    public bool ConsumeTrayHint()
+    {
+        if (settings.TrayHintShown) return false;
+        settings.TrayHintShown = true;
+        try
+        {
+            settings.Save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"No se pudo guardar la configuración: {ex.Message}");
+        }
+        return true;
+    }
+
+    public async Task SyncIfConfiguredAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(settings.ShortcutsPath)) await SyncShortcutsAsync();
+    }
+
     async Task SyncAsync()
     {
         if (string.IsNullOrWhiteSpace(settings.ShortcutsPath) && !PickShortcutsFolder()) return;
-
         await RefreshAsync();
+        await SyncShortcutsAsync();
+    }
+
+    async Task SyncShortcutsAsync()
+    {
         IsBusy = true;
         SetStatus("Sincronizando accesos directos…", StatusKind.Info);
         try
@@ -232,6 +261,7 @@ sealed class MainViewModel : ObservableObject
         try
         {
             updated.Save();
+            if (SettingsPanel.StartWithWindows != WindowsStartup.IsEnabled()) WindowsStartup.Apply(SettingsPanel.StartWithWindows);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -268,6 +298,7 @@ sealed class MainViewModel : ObservableObject
         {
             var alreadyRunning = runner.IsRunning(game);
             runner.Launch(game);
+            recent.Add(game);
             if (alreadyRunning) SetStatus($"{game.Name} ya está abierto.", StatusKind.Success);
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)

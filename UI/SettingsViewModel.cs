@@ -11,12 +11,14 @@ sealed class SettingsViewModel : ObservableObject
 {
     readonly AppSettings original;
     string shortcutsPath;
+    bool startWithWindows;
     string? message;
 
     public SettingsViewModel(AppSettings settings, string? message = null)
     {
         original = settings;
         shortcutsPath = settings.ShortcutsPath;
+        startWithWindows = WindowsStartup.IsEnabled();
         this.message = message;
         Launchers = new(Enum.GetValues<Launcher>().Select(l => new LauncherToggle(l, settings.IsEnabled(l))));
         ExtraSteamLibraries = new(settings.ExtraSteamLibraries);
@@ -40,6 +42,12 @@ sealed class SettingsViewModel : ObservableObject
     {
         get => shortcutsPath;
         set => SetProperty(ref shortcutsPath, value);
+    }
+
+    public bool StartWithWindows
+    {
+        get => startWithWindows;
+        set => SetProperty(ref startWithWindows, value);
     }
 
     public string? Message
