@@ -13,6 +13,8 @@ sealed class AppSettings
     static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
         Converters = { new JsonStringEnumConverter() },
     };
 
@@ -30,7 +32,7 @@ sealed class AppSettings
         }
         catch (Exception ex)
         {
-            Log.Write($"No se pudo leer settings.json, se usan los valores por defecto: {ex.Message}");
+            Log.Write($"No se pudo leer config.json, se usan los valores por defecto: {ex.Message}");
         }
         return new AppSettings();
     }
