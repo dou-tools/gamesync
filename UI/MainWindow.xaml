@@ -19,6 +19,7 @@
 
     <Window.InputBindings>
         <KeyBinding Key="F5" Command="{Binding RefreshCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CloseSettingsCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -157,6 +158,13 @@
                             <TextBlock Text="Sincronizar accesos" />
                         </StackPanel>
                     </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenSettingsCommand}" Margin="0,8,0,0"
+                            AutomationProperties.Name="Ajustes">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                            <TextBlock Text="Ajustes" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <ListBox ItemsSource="{Binding Filters}" SelectedItem="{Binding SelectedFilter}" Style="{StaticResource NavList}" />
@@ -202,6 +210,106 @@
             <TextBlock Grid.Row="1" Text="{Binding EmptyText}" Foreground="{StaticResource MutedBrush}" FontSize="14"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+        </Grid>
+
+        <Grid Grid.ColumnSpan="2" Background="#B8000000"
+              Visibility="{Binding IsSettingsOpen, Converter={StaticResource BoolToVisibility}}">
+            <Border Width="580" Margin="24" VerticalAlignment="Center" Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="12"
+                    DataContext="{Binding SettingsPanel}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="28,24,20,8">
+                        <TextBlock Text="Ajustes" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold" />
+                        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" ToolTip="Cerrar (Esc)"
+                                AutomationProperties.Name="Cerrar ajustes"
+                                Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <TextBlock Text="&#xE711;" Style="{StaticResource Glyph}" FontSize="12" />
+                        </Button>
+                    </Grid>
+
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="28,16">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButton}" Content="Cancelar" Margin="0,0,8,0"
+                                        Command="{Binding DataContext.CloseSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                <Button Style="{StaticResource PrimaryButton}" Content="Guardar"
+                                        Command="{Binding DataContext.SaveSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Message}" Foreground="#F5C542" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0" />
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="28,8,28,24">
+                            <TextBlock Text="CARPETA DE ACCESOS DIRECTOS" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding ShortcutsPath, UpdateSourceTrigger=PropertyChanged}" Tag="Ej.: C:\Users\vos\Escritorio\Juegos" />
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Explorar" Margin="8,0,0,0"
+                                        Command="{Binding BrowseShortcutsCommand}" />
+                            </Grid>
+                            <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Text="Se crea un acceso por juego. GameSync solo modifica o borra los accesos que generó él; lo demás que tengas en la carpeta no se toca." />
+
+                            <TextBlock Text="LAUNCHERS" Style="{StaticResource SectionLabel}" Margin="0,26,0,10" />
+                            <ItemsControl ItemsSource="{Binding Launchers}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{Binding Name}"
+                                                  IsChecked="{Binding IsEnabled}" Margin="0,0,0,12" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="BIBLIOTECAS DE STEAM" Style="{StaticResource SectionLabel}" Margin="0,16,0,8" />
+                            <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                                       Text="Se detectan solas desde la configuración de Steam. Agregá otras solo si alguna no aparece." />
+                            <ItemsControl ItemsSource="{Binding DetectedSteamLibraries}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                                            <TextBlock Text="&#xE73E;" Style="{StaticResource Glyph}" FontSize="11" Foreground="#4CC26A" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding ExtraSteamLibraries}" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="7" Padding="12,4,4,4" Margin="0,4,0,0">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" ToolTip="Quitar"
+                                                        AutomationProperties.Name="Quitar biblioteca"
+                                                        Command="{Binding DataContext.RemoveSteamLibraryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Glyph}" FontSize="12" />
+                                                </Button>
+                                                <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                    Command="{Binding AddSteamLibraryCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource Glyph}" FontSize="12" Margin="0,0,8,0" />
+                                    <TextBlock Text="Agregar biblioteca" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>

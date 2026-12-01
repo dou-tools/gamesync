@@ -27,6 +27,7 @@ sealed class MainViewModel : ObservableObject
     string statusText = "Listo.";
     StatusKind statusKind;
     IReadOnlySet<Launcher> failedLaunchers = new HashSet<Launcher>();
+    SettingsViewModel? settingsPanel;
 
     public MainViewModel(AppSettings settings)
     {
@@ -36,6 +37,9 @@ sealed class MainViewModel : ObservableObject
         GamesView.SortDescriptions.Add(new SortDescription(nameof(GameItemViewModel.Name), ListSortDirection.Ascending));
         RefreshCommand = new AsyncRelayCommand(RefreshAsync, () => !IsBusy);
         SyncCommand = new AsyncRelayCommand(SyncAsync, () => !IsBusy);
+        OpenSettingsCommand = new RelayCommand(() => SettingsPanel = new SettingsViewModel(this.settings));
+        CloseSettingsCommand = new RelayCommand(() => SettingsPanel = null);
+        SaveSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync);
     }
 
     public ObservableCollection<GameItemViewModel> Games { get; } = [];
@@ -43,6 +47,20 @@ sealed class MainViewModel : ObservableObject
     public ObservableCollection<LauncherFilterViewModel> Filters { get; } = [];
     public ICommand RefreshCommand { get; }
     public ICommand SyncCommand { get; }
+    public ICommand OpenSettingsCommand { get; }
+    public ICommand CloseSettingsCommand { get; }
+    public ICommand SaveSettingsCommand { get; }
+
+    public SettingsViewModel? SettingsPanel
+    {
+        get => settingsPanel;
+        private set
+        {
+            if (SetProperty(ref settingsPanel, value)) OnPropertyChanged(nameof(IsSettingsOpen));
+        }
+    }
+
+    public bool IsSettingsOpen => SettingsPanel != null;
 
     public string ShortcutsPathText => string.IsNullOrWhiteSpace(settings.ShortcutsPath)
         ? "Elegí dónde guardar los accesos directos"
@@ -199,6 +217,30 @@ sealed class MainViewModel : ObservableObject
         }
         OnPropertyChanged(nameof(ShortcutsPathText));
         return true;
+    }
+
+    async Task SaveSettingsAsync()
+    {
+        if (SettingsPanel == null) return;
+
+        var updated = SettingsPanel.ToSettings();
+        var rescan = !updated.Launchers.OrderBy(k => k.Key).SequenceEqual(settings.Launchers.OrderBy(k => k.Key))
+            || !updated.ExtraSteamLibraries.SequenceEqual(settings.ExtraSteamLibraries, StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            updated.Save();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SettingsPanel.Message = $"No se pudo guardar la configuración: {ex.Message}";
+            return;
+        }
+
+        settings = updated;
+        SettingsPanel = null;
+        OnPropertyChanged(nameof(ShortcutsPathText));
+        SetStatus("Ajustes guardados.", StatusKind.Success);
+        if (rescan) await RefreshAsync();
     }
 
     void ReportSync(ShortcutSyncResult result)
