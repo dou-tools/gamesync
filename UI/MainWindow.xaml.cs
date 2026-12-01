@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 
 namespace GameSync.UI;
@@ -12,6 +13,13 @@ partial class MainWindow : Window
     {
         InitializeComponent();
         SourceInitialized += (_, _) => UseDarkTitleBar();
+        InputBindings.Add(new KeyBinding(new RelayCommand(FocusSearch), Key.F, ModifierKeys.Control));
+    }
+
+    void FocusSearch()
+    {
+        SearchBox.Focus();
+        SearchBox.SelectAll();
     }
 
     void UseDarkTitleBar()
