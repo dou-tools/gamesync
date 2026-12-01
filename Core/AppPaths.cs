@@ -6,5 +6,6 @@ static class AppPaths
     static readonly string Roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
     public static readonly string Data = Path.Combine(Roaming, "GameSync");
+    public static readonly string SettingsFile = Path.Combine(Data, "settings.json");
     public static readonly string Logs = Path.Combine(Local, "GameSync", "logs");
 }
